@@ -110,7 +110,7 @@ function AdminPage() {
             <Button variant="secondary" size="sm" onClick={() => navigate({ to: "/" })}>
               <Store className="size-4" /> Volver a Web Client
             </Button>
-            <Button variant="outline" size="sm" onClick={logout}>
+            <Button variant="secondary" size="sm" onClick={logout}>
               <LogOut className="size-4" /> Cerrar sesión
             </Button>
           </div>
