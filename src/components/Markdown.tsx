@@ -28,13 +28,13 @@ export function Markdown({ source }: { source: string }) {
   let i = 0;
 
   while (i < lines.length) {
-    const line = lines[i];
+    const line = lines[i] ?? "";
 
     if (/^\|/.test(line) && /^\|[\s:-]+\|/.test(lines[i + 1] ?? "")) {
       const head = cells(line);
       i += 2;
       const rows: string[][] = [];
-      while (i < lines.length && /^\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      while (i < lines.length && /^\|/.test(lines[i] ?? "")) rows.push(cells(lines[i++] ?? ""));
       out.push(
         <div key={out.length} className="my-4 overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
@@ -66,7 +66,7 @@ export function Markdown({ source }: { source: string }) {
 
     if (/^- /.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^- /.test(lines[i])) items.push(lines[i++].slice(2));
+      while (i < lines.length && /^- /.test(lines[i] ?? "")) items.push((lines[i++] ?? "").slice(2));
       out.push(
         <ul key={out.length} className="my-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           {items.map((it, k) => (
