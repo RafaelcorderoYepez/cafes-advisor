@@ -1,24 +1,44 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SurveyWizard } from "@/components/survey/SurveyWizard";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const title = "Consultoría Tecnológica para Cafés y Restaurantes | Santiago";
+const description =
+  "Diagnóstico digital y propuesta comercial para cafés y restaurantes en Santiago: sitio web WCAG 2.1 AA, pasarelas de pago, IA y automatización operativa SII.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const navigate = useNavigate();
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-ink text-ink-foreground">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-5">
+          <div>
+            <h1 className="font-display text-lg font-bold tracking-tight sm:text-xl">
+              Consultoría Tecnológica
+            </h1>
+            <p className="text-xs text-ink-foreground/70 sm:text-sm">Para Cafés y Restaurantes</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => navigate({ to: "/admin" })}>
+            <ShieldCheck className="size-4" /> Admin
+          </Button>
+        </div>
+      </header>
+      <main className="surface-grid">
+        <SurveyWizard />
+      </main>
     </div>
   );
 }
