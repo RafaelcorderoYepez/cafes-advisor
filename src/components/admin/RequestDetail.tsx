@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Copy, Download, Mail, Save } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,42 +8,29 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Markdown } from "@/components/Markdown";
-import { CLP, totals, type ConsultantData, type LeadRecord } from "@/lib/consultancy/model";
+import { CLP, computeQuote, type ConsultantData, type LeadRecord } from "@/lib/consultancy/model";
+import { DiagnosticCard } from "@/components/admin/DiagnosticCard";
+import { PricingEngine } from "@/components/admin/PricingEngine";
 import { buildBlueprint, buildPRD, buildProposal } from "@/lib/consultancy/markdown";
 import { updateLead } from "@/lib/consultancy/store";
-
-function PriceRow({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-}) {
-  return (
-    <div className="space-y-1">
-      <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
-      <div className="flex items-center gap-2">
-        <Input
-          type="number"
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="h-9"
-        />
-        <span className="w-28 shrink-0 text-right text-xs text-muted-foreground">{CLP(value)}</span>
-      </div>
-    </div>
-  );
-}
 
 export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () => void }) {
   const [draft, setDraft] = useState<ConsultantData>(lead.consultant);
   useEffect(() => setDraft(lead.consultant), [lead.id, lead.consultant]);
 
-  const current: LeadRecord = useMemo(() => ({ ...lead, consultant: draft }), [lead, draft]);
-  const t = totals(draft.pricing);
   const s = lead.survey;
+  const q = computeQuote(s, draft.pricing);
+  const synced: ConsultantData = {
+    ...draft,
+    pricing: {
+      ...draft.pricing,
+      baseWeb: q.lines[0]?.amount ?? 0,
+      addons: (q.lines[1]?.amount ?? 0) + (q.lines[3]?.amount ?? 0) + (q.lines[4]?.amount ?? 0) + (q.lines[5]?.amount ?? 0),
+      automation: q.lines[2]?.amount ?? 0,
+      retainer: q.retainer,
+    },
+  };
+  const current: LeadRecord = { ...lead, consultant: synced };
 
   const docs = {
     prd: buildPRD(current),
@@ -58,28 +44,20 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
   };
 
   const save = () => {
-    updateLead(lead.id, { consultant: draft, estado: lead.estado === "nuevo" ? "revision" : lead.estado });
+    updateLead(lead.id, { consultant: synced, estado: lead.estado === "nuevo" ? "revision" : lead.estado });
     toast.success("Cambios guardados");
   };
 
   const sendEmail = () => {
-    updateLead(lead.id, { consultant: draft, estado: "enviado" });
+    updateLead(lead.id, { consultant: synced, estado: "enviado" });
     const body = encodeURIComponent(
-      `Estimado/a ${s.contactName},\n\nAdjuntamos la propuesta comercial para ${s.businessName}.\n\nInversión total (IVA incluido): ${CLP(t.total)}\nTérminos de pago: ${draft.paymentTerms}\n\nQuedamos atentos.\n\nConsultoría Tecnológica`,
+      `Estimado/a ${s.contactName},\n\nAdjuntamos la propuesta comercial para ${s.businessName}.\n\nInversión total (IVA incluido): ${CLP(q.total)}\nTérminos de pago: ${draft.paymentTerms}\n\nQuedamos atentos.\n\nConsultoría Tecnológica`,
     );
     window.location.href = `mailto:${s.contactEmail}?subject=${encodeURIComponent(
       `Propuesta comercial — ${s.businessName}`,
     )}&body=${body}`;
     toast.success("Propuesta marcada como enviada");
   };
-
-  const badges = [
-    ...(s.webScope ? ["Alcance web"] : []),
-    ...(s.automationScope ? ["Automatización"] : []),
-    ...s.gateways,
-    ...s.aiModules,
-    ...s.processes,
-  ];
 
   return (
     <div className="space-y-6">
@@ -110,64 +88,13 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
 
       <div className="grid gap-6 lg:grid-cols-[35fr_65fr]">
         <div className="space-y-4 print:hidden">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Diagnóstico</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-1.5">
-              {badges.length ? (
-                badges.map((b) => (
-                  <Badge key={b} variant="secondary" className="font-normal">
-                    {b}
-                  </Badge>
-                ))
-              ) : (
-                <p className="text-sm text-muted-foreground">Sin selecciones.</p>
-              )}
-            </CardContent>
-          </Card>
+          <DiagnosticCard s={s} />
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Motor de precios</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <PriceRow
-                label="Sitio web base (CLP)"
-                value={draft.pricing.baseWeb}
-                onChange={(n) => setDraft({ ...draft, pricing: { ...draft.pricing, baseWeb: n } })}
-              />
-              <PriceRow
-                label="Add-ons y módulos"
-                value={draft.pricing.addons}
-                onChange={(n) => setDraft({ ...draft, pricing: { ...draft.pricing, addons: n } })}
-              />
-              <PriceRow
-                label="Implementación automatización"
-                value={draft.pricing.automation}
-                onChange={(n) => setDraft({ ...draft, pricing: { ...draft.pricing, automation: n } })}
-              />
-              <PriceRow
-                label="Retainer mensual / SLA"
-                value={draft.pricing.retainer}
-                onChange={(n) => setDraft({ ...draft, pricing: { ...draft.pricing, retainer: n } })}
-              />
-              <div className="mt-2 space-y-1 rounded-xl bg-secondary p-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>{CLP(t.subtotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">IVA 19%</span>
-                  <span>{CLP(t.iva)}</span>
-                </div>
-                <div className="flex justify-between border-t border-border pt-1 font-semibold">
-                  <span>Total inversión</span>
-                  <span className="text-primary">{CLP(t.total)}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PricingEngine
+            survey={s}
+            pricing={draft.pricing}
+            onChange={(pricing) => setDraft({ ...draft, pricing })}
+          />
 
           <Card>
             <CardHeader className="pb-3">

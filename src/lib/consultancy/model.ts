@@ -5,7 +5,33 @@ export interface Pricing {
   addons: number;
   automation: number;
   retainer: number;
+  /** Tarifas unitarias del motor de precios */
+  rates?: Rates;
+  /** Overrides manuales por línea (id de línea -> monto final) */
+  overrides?: Record<string, number>;
+  /** Descuento aplicado en % */
+  discountPct?: number;
+  /** Retainer mensual como % del total del proyecto */
+  retainerPct?: number;
 }
+
+export interface Rates {
+  web: number;
+  specialty: number;
+  automation: number;
+  ai: number;
+  gateway: number;
+  feature: number;
+}
+
+export const defaultRates: Rates = {
+  web: 1290000,
+  specialty: 120000,
+  automation: 330000,
+  ai: 420000,
+  gateway: 180000,
+  feature: 160000,
+};
 
 export interface ConsultantData {
   pricing: Pricing;
@@ -23,6 +49,7 @@ export interface SurveyData {
   phone: string;
   hours: string;
   audience: string[];
+  valueProp?: string;
   webScope: boolean;
   hasDomain: "si" | "no";
   domainUrl: string;
@@ -70,7 +97,16 @@ export const emptySurvey: SurveyData = {
 };
 
 export const defaultConsultant: ConsultantData = {
-  pricing: { baseWeb: 1290000, addons: 480000, automation: 1650000, retainer: 180000 },
+  pricing: {
+    baseWeb: 1290000,
+    addons: 480000,
+    automation: 1650000,
+    retainer: 180000,
+    rates: { ...defaultRates },
+    overrides: {},
+    discountPct: 0,
+    retainerPct: 5,
+  },
   paymentTerms: "50% pie a la firma, 50% contra entrega y go-live.",
   notes: "",
 };
@@ -94,6 +130,18 @@ export const SPECIALTIES = [
   "Cocina internacional",
   "Cocina chilena tradicional",
 ];
+
+export const SPECIALTY_CATEGORIES: Record<string, string[]> = {
+  "Cafetería y Pastelería": ["Café de especialidad y panadería"],
+  "Bar y Coctelería": ["Restobar y coctelería de autor"],
+  "Comida Rápida": ["Comida rápida gourmet"],
+  "Saludable y Plant-Based": ["Vegano y saludable"],
+  "Cocina Internacional": ["Cocina internacional"],
+  "Cocina Chilena": ["Cocina chilena tradicional"],
+};
+
+export const specialtyCategory = (s: string) =>
+  Object.keys(SPECIALTY_CATEGORIES).find((c) => (SPECIALTY_CATEGORIES[c] ?? []).includes(s)) ?? "Otras especialidades";
 
 export const ADDONS = [
   "Carta digital QR",
@@ -140,4 +188,48 @@ export function totals(p: Pricing) {
   const subtotal = (p.baseWeb || 0) + (p.addons || 0) + (p.automation || 0) + (p.retainer || 0);
   const iva = Math.round(subtotal * 0.19);
   return { subtotal, iva, total: subtotal + iva };
+}
+
+export interface QuoteLine {
+  id: keyof Rates;
+  label: string;
+  detail: string;
+  qty: number;
+  amount: number;
+  computed: number;
+  overridden: boolean;
+}
+
+/** Calcula el desglose del motor de precios a partir del diagnóstico. */
+export function computeQuote(survey: SurveyData, pricing: Pricing) {
+  const r = { ...defaultRates, ...(pricing.rates ?? {}) };
+  const o = pricing.overrides ?? {};
+  const web = survey.webScope;
+
+  const raw: Array<Omit<QuoteLine, "amount" | "computed" | "overridden">> = [
+    { id: "web", label: "Base sitio web", detail: web ? "Páginas core + WCAG 2.1 AA" : "Sin alcance web", qty: web ? 1 : 0 },
+    { id: "specialty", label: "Por especialidad / contenido", detail: "Fichas y contenido gastronómico", qty: web ? survey.specialties.length : 0 },
+    { id: "automation", label: "Por automatización", detail: "Procesos operativos", qty: survey.automationScope ? survey.processes.length : 0 },
+    { id: "ai", label: "Por módulo de IA", detail: "Módulos inteligentes", qty: survey.aiModules.length },
+    { id: "gateway", label: "Pasarela de pagos", detail: "Integración y pruebas", qty: survey.gateways.length },
+    { id: "feature", label: "Por feature / add-on web", detail: "Funcionalidades adicionales", qty: survey.addons.length },
+  ];
+
+  const lines: QuoteLine[] = raw.map((l) => {
+    const computed = l.qty * (r[l.id] || 0);
+    const ov = o[l.id];
+    const overridden = typeof ov === "number";
+    return { ...l, computed, overridden, amount: overridden ? ov : computed };
+  });
+
+  const gross = lines.reduce((a, l) => a + l.amount, 0);
+  const discountPct = pricing.discountPct ?? 0;
+  const discount = Math.round((gross * discountPct) / 100);
+  const subtotal = gross - discount;
+  const iva = Math.round(subtotal * 0.19);
+  const total = subtotal + iva;
+  const retainerPct = pricing.retainerPct ?? 0;
+  const retainer = Math.round((subtotal * retainerPct) / 100);
+
+  return { rates: r, lines, gross, discountPct, discount, subtotal, iva, total, retainerPct, retainer };
 }
