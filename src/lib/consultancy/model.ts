@@ -141,7 +141,7 @@ export const SPECIALTY_CATEGORIES: Record<string, string[]> = {
 };
 
 export const specialtyCategory = (s: string) =>
-  Object.keys(SPECIALTY_CATEGORIES).find((c) => SPECIALTY_CATEGORIES[c].includes(s)) ?? "Otras especialidades";
+  Object.keys(SPECIALTY_CATEGORIES).find((c) => (SPECIALTY_CATEGORIES[c] ?? []).includes(s)) ?? "Otras especialidades";
 
 export const ADDONS = [
   "Carta digital QR",
@@ -217,8 +217,9 @@ export function computeQuote(survey: SurveyData, pricing: Pricing) {
 
   const lines: QuoteLine[] = raw.map((l) => {
     const computed = l.qty * (r[l.id] || 0);
-    const overridden = typeof o[l.id] === "number";
-    return { ...l, computed, overridden, amount: overridden ? o[l.id] : computed };
+    const ov = o[l.id];
+    const overridden = typeof ov === "number";
+    return { ...l, computed, overridden, amount: overridden ? ov : computed };
   });
 
   const gross = lines.reduce((a, l) => a + l.amount, 0);
