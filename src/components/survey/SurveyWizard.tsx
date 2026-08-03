@@ -110,7 +110,7 @@ export function SurveyWizard() {
   return (
     <div className="px-4 py-8 sm:py-12">
       <div className="mx-auto mb-6 max-w-6xl">
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-2">
+        <div className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-2">
           {steps.map((s, idx) => (
             <div key={s} className="flex min-w-0 items-center gap-2">
               <span
