@@ -109,37 +109,39 @@ export function SurveyWizard() {
 
   return (
     <div className="px-4 py-8 sm:py-12">
-      <div className="mx-auto mb-6 max-w-6xl">
-        <div className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-2">
-          {steps.map((s, idx) => (
-            <div key={s} className="flex min-w-0 items-center gap-2">
-              <span
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
-                  idx <= position
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground",
-                )}
-              >
-                {idx + 1}
-              </span>
-              <span
-                className={cn(
-                  "hidden truncate text-xs font-medium sm:inline",
-                  idx === position ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {STEP_LABELS[s - 1]}
-              </span>
-              {idx < steps.length - 1 && <span className="h-px w-4 shrink-0 bg-border" />}
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full bg-primary transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
+      <div className="mx-auto mb-6 flex max-w-6xl justify-center">
+        <div className="inline-flex min-w-0 flex-col items-center">
+          <div className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-2">
+            {steps.map((s, idx) => (
+              <div key={s} className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                    idx <= position
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-muted-foreground",
+                  )}
+                >
+                  {idx + 1}
+                </span>
+                <span
+                  className={cn(
+                    "hidden truncate text-xs font-medium sm:inline",
+                    idx === position ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {STEP_LABELS[s - 1]}
+                </span>
+                {idx < steps.length - 1 && <span className="h-px w-4 shrink-0 bg-border" />}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-500"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
         </div>
       </div>
 
