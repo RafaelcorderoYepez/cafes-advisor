@@ -352,9 +352,10 @@ export function SurveyWizard() {
         </CardContent>
       </Card>
 
-      <p className="mx-auto max-w-3xl px-4 pb-8 text-center text-xs text-muted-foreground sm:pb-12">
+      <p className="px-4 pb-8 text-center text-xs text-muted-foreground sm:pb-12">
         Sus datos se procesan bajo Ley 19.628. No compartimos información con terceros.
       </p>
+      </div>
 
       <Dialog open={done} onOpenChange={(o) => (!o ? reset() : undefined)}>
         <DialogContent className="max-w-md text-center">
