@@ -330,9 +330,13 @@ export function SurveyWizard() {
           )}
 
           <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-            <Button variant="outline" onClick={goBack} disabled={position === 0}>
-              <ChevronLeft className="size-4" /> Atrás
-            </Button>
+            {position > 0 ? (
+              <Button variant="outline" onClick={goBack}>
+                <ChevronLeft className="size-4" /> Atrás
+              </Button>
+            ) : (
+              <span />
+            )}
             {step === 6 ? (
               <Button onClick={submit}>
                 <Send className="size-4" /> Solicitar diagnóstico y propuesta
@@ -343,12 +347,12 @@ export function SurveyWizard() {
               </Button>
             )}
           </div>
-
-          <p className="text-center text-xs text-muted-foreground">
-            Sus datos se procesan bajo Ley 19.628. No compartimos información con terceros.
-          </p>
         </CardContent>
       </Card>
+
+      <p className="mx-auto max-w-3xl px-4 pb-8 text-center text-xs text-muted-foreground sm:pb-12">
+        Sus datos se procesan bajo Ley 19.628. No compartimos información con terceros.
+      </p>
 
       <Dialog open={done} onOpenChange={(o) => (!o ? reset() : undefined)}>
         <DialogContent className="max-w-md text-center">
