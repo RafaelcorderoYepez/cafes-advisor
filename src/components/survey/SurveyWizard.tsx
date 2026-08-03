@@ -108,14 +108,14 @@ export function SurveyWizard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
-      <div className="mb-6">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="px-4 py-8 sm:py-12">
+      <div className="mx-auto mb-6 max-w-6xl">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-2">
           {steps.map((s, idx) => (
-            <div key={s} className="flex items-center gap-2">
+            <div key={s} className="flex min-w-0 items-center gap-2">
               <span
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                  "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
                   idx <= position
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground",
@@ -125,13 +125,13 @@ export function SurveyWizard() {
               </span>
               <span
                 className={cn(
-                  "hidden text-xs font-medium sm:inline",
+                  "hidden truncate text-xs font-medium sm:inline",
                   idx === position ? "text-foreground" : "text-muted-foreground",
                 )}
               >
                 {STEP_LABELS[s - 1]}
               </span>
-              {idx < steps.length - 1 && <span className="h-px w-4 bg-border" />}
+              {idx < steps.length - 1 && <span className="h-px w-4 shrink-0 bg-border" />}
             </div>
           ))}
         </div>
@@ -142,6 +142,8 @@ export function SurveyWizard() {
           />
         </div>
       </div>
+
+      <div className="mx-auto max-w-3xl">
 
       <Card className="border-border/80 shadow-sm">
         <CardHeader>
