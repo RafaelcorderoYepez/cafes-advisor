@@ -145,8 +145,8 @@ export function SurveyWizard() {
 
       <Card className="border-border/80 shadow-sm">
         <CardHeader>
-          <CardTitle className="font-display text-xl">
-            Paso {position + 1} · {STEP_LABELS[step - 1]}
+          <CardTitle className="font-display text-base sm:text-xl">
+            Paso {position + 1} de 6 · {STEP_LABELS[step - 1]}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
