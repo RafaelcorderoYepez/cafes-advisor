@@ -14,6 +14,7 @@ import { PricingEngine } from "@/components/admin/PricingEngine";
 import { buildBlueprint, buildPRD, buildProposal } from "@/lib/consultancy/markdown";
 import { updateLead } from "@/lib/consultancy/store";
 
+import { printProposal } from "@/lib/proposal-document";
 export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () => void }) {
   const [draft, setDraft] = useState<ConsultantData>(lead.consultant);
   useEffect(() => setDraft(lead.consultant), [lead.id, lead.consultant]);
@@ -36,6 +37,17 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
     prd: buildPRD(current),
     blueprint: buildBlueprint(current),
     proposal: buildProposal(current),
+  };
+
+  const [docTab, setDocTab] = useState("prd");
+  const printCurrentDoc = () => {
+    const byTab: Record<string, { title: string; md: string }> = {
+      prd: { title: "Website PRD", md: docs.prd },
+      blueprint: { title: "Automation Blueprint", md: docs.blueprint },
+      proposal: { title: "Propuesta Comercial", md: docs.proposal },
+    };
+    const d = byTab[docTab] ?? byTab["proposal"]!;
+    printProposal({ title: d.title, markdown: d.md, sector: "cafes_restaurantes", clientName: s.businessName });
   };
 
   const copy = async (text: string, label: string) => {
@@ -77,7 +89,7 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
           <Button variant="outline" size="sm" onClick={save}>
             <Save className="size-4" /> Guardar
           </Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
+          <Button variant="outline" size="sm" onClick={printCurrentDoc}>
             <Download className="size-4" /> Descargar PDF
           </Button>
           <Button size="sm" onClick={sendEmail}>
@@ -123,7 +135,7 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
 
         <Card>
           <CardContent className="pt-6">
-            <Tabs defaultValue="prd">
+            <Tabs value={docTab} onValueChange={setDocTab}>
               <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                 <TabsList>
                   <TabsTrigger value="prd">Website PRD</TabsTrigger>
