@@ -1,3 +1,4 @@
+import { splitOthers } from "@/components/survey-kit";
 export type Estado = "nuevo" | "revision" | "enviado";
 
 export interface Pricing {
@@ -22,6 +23,8 @@ export interface Rates {
   ai: number;
   gateway: number;
   feature: number;
+  /** Por cada ítem "Otros" marcado (opcional: pricing antiguo no lo trae). */
+  other: number;
 }
 
 export const defaultRates: Rates = {
@@ -31,6 +34,7 @@ export const defaultRates: Rates = {
   ai: 420000,
   gateway: 180000,
   feature: 160000,
+  other: 500000,
 };
 
 export interface ConsultantData {
@@ -191,7 +195,8 @@ export function totals(p: Pricing) {
 }
 
 export interface QuoteLine {
-  id: keyof Rates;
+  /** id del rubro (clave de Rates) o `other:<categoría>:<n>` para un ítem "Otros". */
+  id: string;
   label: string;
   detail: string;
   qty: number;
@@ -206,17 +211,37 @@ export function computeQuote(survey: SurveyData, pricing: Pricing) {
   const o = pricing.overrides ?? {};
   const web = survey.webScope;
 
+  const spec = splitOthers(survey.specialties).regular;
+  const procs = splitOthers(survey.processes).regular;
+  const ai = splitOthers(survey.aiModules).regular;
+  const gw = splitOthers(survey.gateways).regular;
+  const feat = splitOthers(survey.addons).regular;
   const raw: Array<Omit<QuoteLine, "amount" | "computed" | "overridden">> = [
     { id: "web", label: "Base sitio web", detail: web ? "Páginas core + WCAG 2.1 AA" : "Sin alcance web", qty: web ? 1 : 0 },
-    { id: "specialty", label: "Por especialidad / contenido", detail: "Fichas y contenido gastronómico", qty: web ? survey.specialties.length : 0 },
-    { id: "automation", label: "Por automatización", detail: "Procesos operativos", qty: survey.automationScope ? survey.processes.length : 0 },
-    { id: "ai", label: "Por módulo de IA", detail: "Módulos inteligentes", qty: survey.aiModules.length },
-    { id: "gateway", label: "Pasarela de pagos", detail: "Integración y pruebas", qty: survey.gateways.length },
-    { id: "feature", label: "Por feature / add-on web", detail: "Funcionalidades adicionales", qty: survey.addons.length },
+    { id: "specialty", label: "Por especialidad / contenido", detail: "Fichas y contenido gastronómico", qty: web ? spec.length : 0 },
+    { id: "automation", label: "Por automatización", detail: "Procesos operativos", qty: survey.automationScope ? procs.length : 0 },
+    { id: "ai", label: "Por módulo de IA", detail: "Módulos inteligentes", qty: ai.length },
+    { id: "gateway", label: "Pasarela de pagos", detail: "Integración y pruebas", qty: gw.length },
+    { id: "feature", label: "Por feature / add-on web", detail: "Funcionalidades adicionales", qty: feat.length },
   ];
+  /** Cada "Otros" marcado es una línea aparte (precio base = tarifa "other", editable por línea). */
+  const otherCats: Array<[string, string[], boolean]> = [
+    ["especialidad", survey.specialties, web],
+    ["automatización", survey.processes, survey.automationScope],
+    ["módulo IA", survey.aiModules, true],
+    ["pasarela de pago", survey.gateways, true],
+    ["add-on", survey.addons, true],
+  ];
+  otherCats.forEach(([cat, list, on]) => {
+    if (!on) return;
+    splitOthers(list).others.forEach((t, i) =>
+      raw.push({ id: `other:${cat}:${i}`, label: `Otros (${cat}): ${t || "sin especificar"}`, detail: "Ítem no contemplado", qty: 1 }),
+    );
+  });
 
   const lines: QuoteLine[] = raw.map((l) => {
-    const computed = l.qty * (r[l.id] || 0);
+    const rate = l.id.startsWith("other:") ? r.other : r[l.id as keyof Rates];
+    const computed = l.qty * (rate || 0);
     const ov = o[l.id];
     const overridden = typeof ov === "number";
     return { ...l, computed, overridden, amount: overridden ? ov : computed };

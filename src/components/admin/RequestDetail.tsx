@@ -21,13 +21,17 @@ export function RequestDetail({ lead, onBack }: { lead: LeadRecord; onBack: () =
 
   const s = lead.survey;
   const q = computeQuote(s, draft.pricing);
+  const otherAmt = (auto: boolean) =>
+    q.lines
+      .filter((l) => l.id.startsWith("other:") && l.id.includes(":automatización:") === auto)
+      .reduce((a, l) => a + l.amount, 0);
   const synced: ConsultantData = {
     ...draft,
     pricing: {
       ...draft.pricing,
       baseWeb: q.lines[0]?.amount ?? 0,
-      addons: (q.lines[1]?.amount ?? 0) + (q.lines[3]?.amount ?? 0) + (q.lines[4]?.amount ?? 0) + (q.lines[5]?.amount ?? 0),
-      automation: q.lines[2]?.amount ?? 0,
+      addons: (q.lines[1]?.amount ?? 0) + (q.lines[3]?.amount ?? 0) + (q.lines[4]?.amount ?? 0) + (q.lines[5]?.amount ?? 0) + otherAmt(false),
+      automation: (q.lines[2]?.amount ?? 0) + otherAmt(true),
       retainer: q.retainer,
     },
   };

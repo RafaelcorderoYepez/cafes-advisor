@@ -17,6 +17,12 @@ export function PricingEngine({
   onChange: (p: Pricing) => void;
 }) {
   const q = computeQuote(survey, pricing);
+  const otherCount = q.lines.filter((l) => l.id.startsWith("other:")).length;
+  /** Tarifas editables: una por rubro, más una común para los ítems "Otros". */
+  const rateLines: Array<{ id: string; rateId: keyof Rates; label: string; qty: number }> = [
+    ...q.lines.filter((l) => !l.id.startsWith("other:")).map((l) => ({ id: l.id, rateId: l.id as keyof Rates, label: l.label, qty: l.qty })),
+    ...(otherCount ? [{ id: "other", rateId: "other" as keyof Rates, label: "Por ítem «Otros»", qty: otherCount }] : []),
+  ];
 
   const setRate = (id: keyof Rates, n: number) =>
     onChange({ ...pricing, rates: { ...q.rates, [id]: Number.isFinite(n) ? n : 0 } });
@@ -35,17 +41,17 @@ export function PricingEngine({
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid grid-cols-2 gap-3">
-          {q.lines.map((l) => (
+          {rateLines.map((l) => (
             <div key={l.id} className="space-y-1">
               <Label className="text-[11px] font-medium leading-tight text-muted-foreground">{l.label}</Label>
               <Input
                 type="number"
-                value={q.rates[l.id]}
-                onChange={(e) => setRate(l.id, Number(e.target.value))}
+                value={q.rates[l.rateId]}
+                onChange={(e) => setRate(l.rateId, Number(e.target.value))}
                 className="h-9"
               />
               <p className="text-[11px] text-muted-foreground">
-                {l.qty} × {CLP(q.rates[l.id])}
+                {l.qty} × {CLP(q.rates[l.rateId])}
               </p>
             </div>
           ))}
