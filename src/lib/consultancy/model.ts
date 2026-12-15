@@ -80,7 +80,7 @@ export const emptySurvey: SurveyData = {
   legalName: "",
   address: "",
   phone: "",
-  hours: "",
+  hours: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00",
   audience: [],
   webScope: true,
   hasDomain: "no",

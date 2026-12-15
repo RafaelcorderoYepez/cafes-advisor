@@ -5,10 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
-import { SurveyStepper } from "@/components/survey-kit";
+import { OptionPicker, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import { BadgePicker, CheckGrid } from "./pickers";
 import {
   ADDONS,
@@ -63,23 +60,7 @@ function ScopeCard({
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-4 rounded-2xl border p-4 transition-colors",
-        checked ? "border-primary/60 bg-accent/50" : "border-border bg-card",
-      )}
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ink-foreground">
-        <Icon className="size-5" />
-      </span>
-      <div className="flex-1">
-        <p className="font-display font-semibold text-foreground">{title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
-      </div>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={title} />
-    </div>
-  );
+  return <ToggleRow icon={<Icon className="size-5" />} title={title} subtitle={subtitle} checked={checked} onChange={onChange} />;
 }
 
 export function SurveyWizard() {
@@ -110,7 +91,13 @@ export function SurveyWizard() {
   return (
     <div className="px-4 py-8 sm:py-12">
       <div className="mx-auto mb-6 max-w-3xl">
+        <SurveyHero
+          title="Diagnóstico tecnológico de su café"
+          subtitle={heroSubtitle(steps.length, "café o restaurante")}
+        />
+        <div className="mt-8">
         <SurveyStepper steps={steps.map((s) => STEP_LABELS[s - 1] ?? "")} current={position} />
+        </div>
       </div>
 
       <div className="mx-auto max-w-3xl">
@@ -193,20 +180,11 @@ export function SurveyWizard() {
           {step === 3 && (
             <div className="grid gap-4 duration-300 animate-in fade-in slide-in-from-bottom-2">
               <Field label="¿Tiene dominio propio?">
-                <RadioGroup
-                  value={data.hasDomain}
-                  onValueChange={(v) => set("hasDomain", v as "si" | "no")}
-                  className="flex gap-6"
-                >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="si" id="dom-si" />
-                    <Label htmlFor="dom-si">Sí</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="no" id="dom-no" />
-                    <Label htmlFor="dom-no">No</Label>
-                  </div>
-                </RadioGroup>
+                <OptionPicker
+                  options={["Sí", "No"]}
+                  value={data.hasDomain === "si" ? "Sí" : "No"}
+                  onChange={(v) => set("hasDomain", v === "Sí" ? "si" : "no")}
+                />
               </Field>
               {data.hasDomain === "si" && (
                 <Field label="URL del dominio actual">
@@ -226,23 +204,7 @@ export function SurveyWizard() {
                 />
               </Field>
               <Field label="Tono de marca">
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {BRAND_TONES.map((tone) => (
-                    <button
-                      key={tone}
-                      type="button"
-                      onClick={() => set("brandTone", tone)}
-                      className={cn(
-                        "rounded-xl border p-3 text-sm transition-colors",
-                        data.brandTone === tone
-                          ? "border-primary bg-accent/60 text-foreground"
-                          : "border-border bg-card text-muted-foreground hover:border-primary/40",
-                      )}
-                    >
-                      {tone}
-                    </button>
-                  ))}
-                </div>
+                <OptionPicker options={BRAND_TONES} value={data.brandTone} onChange={(v) => set("brandTone", v)} />
               </Field>
               <Field label="Preferencia de paleta de colores" hint="Ej: “Azul y Gris” o “Tono Tierra y Verde Pastel”">
                 <Input value={data.palette} onChange={(e) => set("palette", e.target.value)} />
