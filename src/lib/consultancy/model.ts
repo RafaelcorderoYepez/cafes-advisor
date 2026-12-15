@@ -126,7 +126,7 @@ export const AUDIENCE = [
   "Turistas",
 ];
 
-export const BRAND_TONES = ["Tradicional / Formal", "Moderno / Cercano", "Cálido / Familiar"];
+export const BRAND_TONES = ["Tradicional / Formal", "Moderno / Cercano", "Técnico / Experto", "Cálido / Consultivo"];
 
 export const SPECIALTIES = [
   "Café de especialidad y panadería",

@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { OptionPicker, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
+import { OptionPicker, PALETTE_CUSTOM_LABEL, PALETTE_PRESETS, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import { BadgePicker, CheckGrid } from "./pickers";
 import {
   ADDONS,
@@ -215,8 +215,8 @@ export function SurveyWizard() {
               <Field label="Tono de marca">
                 <OptionPicker options={BRAND_TONES} value={data.brandTone} onChange={(v) => set("brandTone", v)} />
               </Field>
-              <Field label="Preferencia de paleta de colores" hint="Ej: “Azul y Gris” o “Tono Tierra y Verde Pastel”">
-                <Input value={data.palette} onChange={(e) => set("palette", e.target.value)} />
+              <Field label="Preferencia de paleta de colores" hint="Elija una paleta o describa su propia combinación">
+                <OptionPicker options={PALETTE_PRESETS} value={data.palette} onChange={(v) => set("palette", v)} custom={PALETTE_CUSTOM_LABEL} />
               </Field>
             </div>
           )}
