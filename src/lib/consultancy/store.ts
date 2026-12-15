@@ -6,6 +6,7 @@ import {
   type LeadRecord,
   type SurveyData,
 } from "./model";
+import { submitLead } from "@/lib/lead-sync";
 
 const KEY = "ctc.leads.v1";
 const AUTH_KEY = "ctc.auth.v1";
@@ -40,6 +41,17 @@ export function addLead(survey: SurveyData) {
     consultant: structuredClone(defaultConsultant),
   };
   write([lead, ...read()]);
+  submitLead({
+    sector: "cafes_restaurantes",
+    source: "cafes-advisor",
+    contact_name: survey.contactName,
+    company_name: survey.businessName,
+    email: survey.contactEmail,
+    phone: survey.contactPhone,
+    wants_website: survey.webScope,
+    wants_automation: survey.automationScope,
+    answers: survey,
+  });
   return lead;
 }
 
