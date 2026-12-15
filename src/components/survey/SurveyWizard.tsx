@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { SurveyStepper } from "@/components/survey-kit";
 import { BadgePicker, CheckGrid } from "./pickers";
 import {
   ADDONS,
@@ -91,7 +92,6 @@ export function SurveyWizard() {
 
   const steps = useMemo(() => (data.webScope ? [1, 2, 3, 4, 5, 6] : [1, 2, 6]), [data.webScope]);
   const position = Math.max(steps.indexOf(step), 0);
-  const progress = ((position + 1) / steps.length) * 100;
 
   const goNext = () => setStep(steps[Math.min(position + 1, steps.length - 1)] ?? 6);
   const goBack = () => setStep(steps[Math.max(position - 1, 0)] ?? 1);
@@ -109,40 +109,8 @@ export function SurveyWizard() {
 
   return (
     <div className="px-4 py-8 sm:py-12">
-      <div className="mx-auto mb-6 flex max-w-6xl justify-center">
-        <div className="inline-flex min-w-0 flex-col items-center">
-          <div className="flex flex-nowrap items-center justify-center gap-2 overflow-x-auto pb-2">
-            {steps.map((s, idx) => (
-              <div key={s} className="flex min-w-0 items-center gap-2">
-                <span
-                  className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
-                    idx <= position
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-muted-foreground",
-                  )}
-                >
-                  {idx + 1}
-                </span>
-                <span
-                  className={cn(
-                    "hidden truncate text-xs font-medium sm:inline",
-                    idx === position ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {STEP_LABELS[s - 1]}
-                </span>
-                {idx < steps.length - 1 && <span className="h-px w-4 shrink-0 bg-border" />}
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
+      <div className="mx-auto mb-6 max-w-3xl">
+        <SurveyStepper steps={steps.map((s) => STEP_LABELS[s - 1] ?? "")} current={position} />
       </div>
 
       <div className="mx-auto max-w-3xl">
