@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   defaultConsultant,
   type ConsultantData,
@@ -9,10 +9,7 @@ import {
 import { submitLead } from "@/lib/lead-sync";
 
 const KEY = "ctc.leads.v1";
-const AUTH_KEY = "ctc.auth.v1";
 
-export const DEMO_EMAIL = "consultor@techconsultoria.cl";
-export const DEMO_PASSWORD = "consultor2026";
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -74,25 +71,3 @@ export function useLeads() {
   return leads;
 }
 
-export function useAuth() {
-  const [authed, setAuthed] = useState(false);
-  useEffect(() => {
-    setAuthed(window.sessionStorage.getItem(AUTH_KEY) === "1");
-  }, []);
-
-  const login = useCallback((email: string, password: string) => {
-    const ok = email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD;
-    if (ok) {
-      window.sessionStorage.setItem(AUTH_KEY, "1");
-      setAuthed(true);
-    }
-    return ok;
-  }, []);
-
-  const logout = useCallback(() => {
-    window.sessionStorage.removeItem(AUTH_KEY);
-    setAuthed(false);
-  }, []);
-
-  return { authed, login, logout };
-}

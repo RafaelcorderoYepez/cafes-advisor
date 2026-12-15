@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LogOut, Lock, Store, UtensilsCrossed } from "lucide-react";
+import { LogOut, Store, UtensilsCrossed } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -17,7 +15,8 @@ import {
 import { toast } from "sonner";
 import { RequestDetail } from "@/components/admin/RequestDetail";
 import { ESTADO_LABEL } from "@/lib/consultancy/model";
-import { DEMO_EMAIL, DEMO_PASSWORD, useAuth, useLeads } from "@/lib/consultancy/store";
+import { useLeads } from "@/lib/consultancy/store";
+import { ConsultantGate, signOutConsultant } from "@/lib/consultant-auth";
 
 const title = "Panel Consultor | Consultoría Tecnológica";
 const description =
@@ -36,61 +35,21 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-function LoginCard({ onLogin }: { onLogin: (e: string, p: string) => boolean }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
+function AdminPage() {
+  const navigate = useNavigate();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Lock className="size-5" />
-          </div>
-          <CardTitle className="font-display text-xl">Acceso Consultor</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!onLogin(email, password)) toast.error("Credenciales inválidas");
-            }}
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Contraseña</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <Button type="submit" className="w-full">
-              Ingresar
-            </Button>
-            <p className="text-center text-xs text-muted-foreground">
-              Demo: {DEMO_EMAIL} / {DEMO_PASSWORD}
-            </p>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <ConsultantGate onExit={() => navigate({ to: "/" })}>
+      <AdminContent />
+    </ConsultantGate>
   );
 }
 
-function AdminPage() {
+function AdminContent() {
   const navigate = useNavigate();
-  const { authed, login, logout } = useAuth();
+  const logout = () => void signOutConsultant();
   const leads = useLeads();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = useMemo(() => leads.find((l) => l.id === selectedId) ?? null, [leads, selectedId]);
-
-  if (!authed) return <LoginCard onLogin={login} />;
 
   const stats = {
     total: leads.length,
