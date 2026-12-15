@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { OptionPicker, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import { BadgePicker, CheckGrid } from "./pickers";
@@ -141,16 +142,16 @@ export function SurveyWizard() {
             <div className="grid gap-4 duration-300 animate-in fade-in slide-in-from-bottom-2">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Nombre del negocio">
-                  <Input value={data.businessName} onChange={(e) => set("businessName", e.target.value)} />
+                  <Input value={data.businessName} onChange={(e) => set("businessName", e.target.value)} placeholder="Café Origen" />
                 </Field>
                 <Field label="Razón social">
-                  <Input value={data.legalName} onChange={(e) => set("legalName", e.target.value)} />
+                  <Input value={data.legalName} onChange={(e) => set("legalName", e.target.value)} placeholder="Café Origen SpA" />
                 </Field>
                 <Field label="Dirección">
-                  <Input value={data.address} onChange={(e) => set("address", e.target.value)} />
+                  <Input value={data.address} onChange={(e) => set("address", e.target.value)} placeholder="Av. Providencia 1234, Santiago" />
                 </Field>
                 <Field label="Teléfono del local">
-                  <Input type="tel" value={data.phone} onChange={(e) => set("phone", e.target.value)} />
+                  <Input type="tel" value={data.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+56 2 2345 6789" />
                 </Field>
               </div>
               <Field label="Horario de atención">
@@ -158,6 +159,14 @@ export function SurveyWizard() {
                   value={data.hours}
                   onChange={(e) => set("hours", e.target.value)}
                   placeholder="Lun a Sáb 09:00 - 22:00"
+                />
+              </Field>
+              <Field label="Propuesta de valor / concepto">
+                <Textarea
+                  rows={3}
+                  value={data.valueProp ?? ""}
+                  onChange={(e) => set("valueProp", e.target.value)}
+                  placeholder="Ej.: Café de especialidad de origen único, en un ambiente tranquilo para trabajar y conversar"
                 />
               </Field>
               <Field label="Público objetivo">

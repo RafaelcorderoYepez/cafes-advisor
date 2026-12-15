@@ -10,6 +10,7 @@ export function buildPRD(lead: LeadRecord) {
 **Razón social:** ${s.legalName || "—"}
 **Dirección:** ${s.address || "—"} · **Teléfono:** ${s.phone || "—"}
 **Horario:** ${s.hours || "—"}
+**Propuesta de valor / concepto:** ${s.valueProp?.trim() || "—"}
 **Dominio:** ${s.hasDomain === "si" ? s.domainUrl || "por confirmar" : "sin dominio, se gestiona registro .cl"}
 **Email corporativo:** ${s.companyEmail || "—"}
 

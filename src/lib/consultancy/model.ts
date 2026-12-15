@@ -53,6 +53,7 @@ export interface SurveyData {
   phone: string;
   hours: string;
   audience: string[];
+  /** Propuesta de valor / concepto del negocio (entra al PRD del sitio). */
   valueProp?: string;
   webScope: boolean;
   hasDomain: "si" | "no";
@@ -85,6 +86,7 @@ export const emptySurvey: SurveyData = {
   address: "",
   phone: "",
   hours: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00",
+  valueProp: "",
   audience: [],
   webScope: true,
   hasDomain: "no",
