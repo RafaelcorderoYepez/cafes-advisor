@@ -235,7 +235,6 @@ export function SurveyWizard() {
                   options={AI_MODULES}
                   value={data.aiModules}
                   onChange={(v) => set("aiModules", v)}
-                  columns={1}
                 />
               </Field>
             </div>
@@ -256,7 +255,6 @@ export function SurveyWizard() {
                     options={PROCESSES}
                     value={data.processes}
                     onChange={(v) => set("processes", v)}
-                    columns={1}
                   />
                 </Field>
               )}
