@@ -85,8 +85,16 @@ export function SurveyWizard() {
       toast.error("Ingrese el nombre del café o restaurante.");
       return;
     }
+    if (step === 2 && data.audience.length === 0) {
+      toast.error("Seleccione al menos un público objetivo.");
+      return;
+    }
     if (step === 3 && !data.brandTone) {
       toast.error("Seleccione el tono de marca.");
+      return;
+    }
+    if (step === 3 && !data.palette.trim()) {
+      toast.error("Elija una paleta de colores o escriba su combinación.");
       return;
     }
     if (step === 3 && data.hasDomain === "si" && !data.domainUrl.trim()) {
