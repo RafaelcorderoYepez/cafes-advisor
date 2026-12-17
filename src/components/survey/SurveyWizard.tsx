@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { CheckCircle2, ChevronLeft, ChevronRight, Cpu, Globe, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,7 +76,17 @@ export function SurveyWizard() {
   const steps = useMemo(() => (data.webScope ? [1, 2, 3, 4, 5, 6] : [1, 2, 6]), [data.webScope]);
   const position = Math.max(steps.indexOf(step), 0);
 
-  const goNext = () => setStep(steps[Math.min(position + 1, steps.length - 1)] ?? 6);
+  const goNext = () => {
+    if (step === 1 && (!data.contactName.trim() || !/\S+@\S+\.\S+/.test(data.contactEmail))) {
+      toast.error("Complete el nombre y un email de contacto válido.");
+      return;
+    }
+    if (step === 2 && !data.businessName.trim()) {
+      toast.error("Ingrese el nombre del café o restaurante.");
+      return;
+    }
+    setStep(steps[Math.min(position + 1, steps.length - 1)] ?? 6);
+  };
   const goBack = () => setStep(steps[Math.max(position - 1, 0)] ?? 1);
 
   const submit = () => {
