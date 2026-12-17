@@ -85,6 +85,10 @@ export function SurveyWizard() {
       toast.error("Ingrese el nombre del café o restaurante.");
       return;
     }
+    if (step === 3 && data.hasDomain === "si" && !data.domainUrl.trim()) {
+      toast.error("Indique el dominio actual.");
+      return;
+    }
     setStep(steps[Math.min(position + 1, steps.length - 1)] ?? 6);
   };
   const goBack = () => setStep(steps[Math.max(position - 1, 0)] ?? 1);
